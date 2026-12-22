@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#FFF9EF">
+  <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/qdyat6.jpg">
+<title>Classroom — X-7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+<a class="brand" href="#" data-page="home" aria-label="Classroom Home">
+  <span class="brand-mark"><img src="https://files.catbox.moe/qdyat6.jpg" alt="Logo X-7"></span>
+  <span><strong>Classroom</strong><small>X - 7 • Our little universe</small></span>
+</a>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Ganti tema"><i data-lucide="moon"></i></button>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Buka menu"><i data-lucide="menu"></i></button>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-orb"></div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> WELCOME TO OUR CLASS</div>
+        <h1>One Class.<br>Many <em>Stories.</em></h1>
+        <p>Tempat menyimpan cerita, berbagi informasi, dan merayakan setiap momen bersama X - 7.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-page="gallery">Lihat Kenangan <i data-lucide="arrow-up-right"></i></button>
+          <button class="btn btn-glass" data-page="info">Info Kelas <i data-lucide="arrow-right"></i></button>
+        </div>
+        <div class="hero-photo">
+          <img src="https://files.catbox.moe/fdpgyj.jpg" alt="Suasana kebersamaan siswa di kelas">
+          <div class="photo-label"><span class="photo-icon"><i data-lucide="camera"></i></span><span><b>Our Memories</b><small>Every moment matters</small></span></div>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div><span class="eyebrow muted">CLASS OVERVIEW</span><h2>Ringkasan kelas</h2></div>
+        <span class="date-chip" id="todayLabel">Hari ini</span>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon peach"><i data-lucide="users"></i></span><strong id="memberCount">32</strong><span>Anggota kelas</span></article>
+        <article class="stat-card"><span class="stat-icon cream"><i data-lucide="wallet"></i></span><strong id="cashTotal">Rp0</strong><span>Saldo kas bersih</span></article>
+        <article class="stat-card"><span class="stat-icon blush"><i data-lucide="clipboard-list"></i></span><strong id="taskCount">0</strong><span>Tugas aktif</span></article>
+      </div>
+
+      <div class="cash-recap-grid" id="cashRecapGrid">
+        <button class="cash-recap-card in" id="openRecapInBtn" type="button">
+          <small>Total Masuk</small>
+          <strong id="totalInAll">Rp0</strong>
+          <span>Rincian pemasukan per bulan <i data-lucide="chevron-right"></i></span>
+        </button>
+        <button class="cash-recap-card out" id="openRecapOutBtn" type="button">
+          <small>Total Keluar</small>
+          <strong id="totalOutAll">Rp0</strong>
+          <span>Daftar pengeluaran <i data-lucide="chevron-right"></i></span>
+        </button>
+      </div>
+
+      <div class="section-heading compact"><div><span class="eyebrow muted">QUICK ACCESS</span><h2>Jelajahi kelas</h2></div></div>
+      <div class="quick-grid">
+        <button class="quick-card" data-page="cash"><span class="quick-icon"><i data-lucide="wallet"></i></span><b>Uang Kas</b><small>Tabel mingguan</small><i class="quick-arrow" data-lucide="arrow-up-right"></i></button>
+        <button class="quick-card" data-page="tasks"><span class="quick-icon"><i data-lucide="book-open-check"></i></span><b>Informasi Tugas</b><small>Deadline & mapel</small><i class="quick-arrow" data-lucide="arrow-up-right"></i></button>
+        <button class="quick-card" data-page="members"><span class="quick-icon"><i data-lucide="contact-round"></i></span><b>Anggota Kelas</b><small>Struktur & siswa</small><i class="quick-arrow" data-lucide="arrow-up-right"></i></button>
+        <button class="quick-card" data-page="schedule"><span class="quick-icon"><i data-lucide="calendar-days"></i></span><b>Jadwal & Piket</b><small>Agenda mingguan</small><i class="quick-arrow" data-lucide="arrow-up-right"></i></button>
+      </div>
+
+      <div class="section-heading"><div><span class="eyebrow muted">LATEST UPDATE</span><h2>Pengumuman terbaru</h2></div><button class="text-link" data-page="announcements">Lihat semua <i data-lucide="arrow-right"></i></button></div>
+      <div id="homeAnnouncements" class="stack-list"></div>
+      <div class="quote-card"><i data-lucide="sparkles"></i><p>“Hati yang tenang bukan karena tidak ada masalah, tetapi karena selalu ingat bahwa Allah selalu bersama orang yang sabar.”</p><span>— X - 7</span></div>
+    </section>
+
+    <!-- INFO -->
+    <section class="page" id="page-info">
+      <div class="page-intro">
+        <span class="eyebrow muted">CLASS INFORMATION</span>
+        <h1>Info <em>Kelas.</em></h1>
+        <p>Semua informasi penting X - 7 ada di satu tempat.</p>
+      </div>
+
+      <div class="section-heading compact">
+        <div>
+          <span class="eyebrow muted">SHARE INFORMATION</span>
+          <h2>Tambah info kelas</h2>
+        </div>
+        <button class="btn btn-primary small" id="addInfoBtn">
+          <i data-lucide="plus"></i> Tambah Info
+        </button>
+      </div>
+
+      <div id="infoList" class="stack-list"></div>
+    </section>
+
+    <!-- KAS -->
+    <section class="page" id="page-cash">
+      <div class="page-intro"><span class="eyebrow muted">CLASS FINANCE</span><h1>Uang <em>Kas.</em></h1><p>Kas kelas Rp5.000/minggu. Total 32 siswa. Publik bisa lihat, admin bisa edit.</p></div>
+
+      <div id="cashBannerGuest" class="login-banner">
+        <div><p>🔒 Ingin edit tabel kas?</p><small>Login sebagai pengurus (Bendahara/Ketua)</small></div>
+        <button class="btn btn-primary small" id="showLoginBtn"><i data-lucide="log-in"></i> Login Admin</button>
+      </div>
+      <div id="cashBannerUser" class="login-banner hidden" style="background:#49352B;color:#FFF9EF">
+        <div><p style="color:#FFF9EF">✅ Login sebagai <span id="cashUserName">admin</span></p><small style="color:#e8d9ca">Klik sel hijau/merah untuk toggle status lunas</small></div>
+        <button class="btn btn-light small" id="logoutBtn"><i data-lucide="log-out"></i> Keluar</button>
+      </div>
+
+      <div id="cashLoggedOut" class="auth-card hidden">
+        <div class="lock-art"><i data-lucide="lock-keyhole"></i></div>
+        <span class="eyebrow muted">LOGIN PENGURUS</span><h2>Login Admin</h2>
+        <p>Masuk pakai akun Firebase. Publik tetap bisa lihat tabel tanpa login.</p>
+        <form id="loginForm" class="form-stack">
+          <label>Email<input type="email" id="loginEmail" placeholder="nama@email.com" autocomplete="username" required></label>
+          <label>Password<div class="password-wrap"><input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" required><button type="button" id="togglePassword" aria-label="Lihat password"><i data-lucide="eye"></i></button></div></label>
+          <button class="btn btn-primary full" type="submit">Masuk <i data-lucide="arrow-right"></i></button>
+          <p class="form-message" id="loginMessage" role="status"></p>
+        </form>
+        <button class="btn btn-outline small" id="closeLoginBtn" style="margin-top:12px">Tutup</button>
+      </div>
+
+      <div id="cashContent">
+        <div class="cash-controls">
+          <select id="cashMonth"></select>
+          <select id="cashYear"></select>
+          <button class="btn btn-primary small hidden" id="addCashBtn"><i data-lucide="plus"></i> Tambah Manual</button>
+        </div>
+
+        <div class="cash-summary">
+          <div><small>Total pemasukan bulan ini</small><strong id="incomeTotal">Rp0</strong></div>
+          <div><small>Transaksi mingguan</small><strong id="transactionCount">0</strong></div>
+        </div>
+
+        <div class="cash-progress">
+          <div class="meta"><span>Progress kas bulan ini</span><span id="progressPct">0%</span></div>
+          <div class="bar"><div id="progressBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="cash-legend">
+          <span><span class="dot lunas"></span>Lunas</span>
+          <span><span class="dot belum"></span>Belum</span>
+          <span style="margin-left:auto" id="legendMode">Mode lihat (read-only)</span>
+        </div>
+
+        <div class="cash-table-wrap">
+          <table class="cash-table">
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>Absen</th>
+                <th>Minggu 1</th>
+                <th>Minggu 2</th>
+                <th>Minggu 3</th>
+                <th>Minggu 4</th>
+              </tr>
+            </thead>
+            <tbody id="cashTableBody"></tbody>
+          </table>
+        </div>
+        <p class="tiny-note">*Data kas mingguan tersimpan di Firestore koleksi <b>classCashWeekly</b>. Publik bisa lihat; hanya pengurus login yang bisa edit.</p>
+      </div>
+    </section>
+
+    <!-- ANGGOTA -->
+    <section class="page" id="page-members">
+      <div class="page-intro"><span class="eyebrow muted">THE PEOPLE</span><h1>Anggota <em>Kelas.</em></h1><p>Kenalan dengan keluarga kecil X - 7.</p></div>
+
+      <div class="wali-card">
+        <div class="wali-icon"><i data-lucide="graduation-cap"></i></div>
+        <div>
+          <span class="eyebrow muted">WALI KELAS</span>
+          <b>Nasirotul Wahila, S.Pd</b>
+          <small>Wali Kelas X - 7</small>
+        </div>
+      </div>
+
+      <div class="section-heading compact"><div><span class="eyebrow muted">STRUKTUR ORGANISASI</span><h2>Pengurus kelas</h2></div></div>
+      <div id="structureList" class="stack-list"></div>
+      <div class="section-heading"><div><span class="eyebrow muted">SEKSI MAPEL</span><h2>PIC mata pelajaran</h2></div></div>
+      <div id="subjectPicList" class="stack-list"></div>
+      <div class="section-heading"><div><span class="eyebrow muted">ALL MEMBERS</span><h2>Daftar siswa</h2></div></div>
+      <div class="member-toolbar"><div class="search-box"><i data-lucide="search"></i><input id="memberSearch" placeholder="Cari nama atau nomor absen..."></div><span class="count-pill" id="memberLabel">32 siswa</span></div>
+      <div id="memberList" class="member-list"></div>
+    </section>
+
+    <!-- GALERI -->
+    <section class="page" id="page-gallery">
+      <div class="page-intro">
+        <span class="eyebrow muted">LITTLE MOMENTS</span>
+        <h1>Galeri <em>Kenangan.</em></h1>
+        <p>Potongan cerita yang akan selalu jadi bagian dari perjalanan kita.</p>
+      </div>
+
+      <div class="section-heading compact">
+        <div>
+          <span class="eyebrow muted">SHARE MEMORIES</span>
+          <h2>Tambah kenangan</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline small" id="tutorialUploadBtn">
+            <i data-lucide="help-circle"></i> Cara Upload
+          </button>
+          <button class="btn btn-primary small" id="addGalleryBtn">
+            <i data-lucide="image-plus"></i> Tambah Foto
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <p class="tiny-note">*Foto disimpan sebagai URL di Firestore. Publik bisa menambah; admin login bisa menghapus.</p>
+    </section>
+
+    <!-- TUGAS -->
+    <section class="page" id="page-tasks">
+      <div class="page-intro"><span class="eyebrow muted">STUDY TRACKER</span><h1>Informasi <em>Tugas.</em></h1><p>Catat tugas, mata pelajaran, dan deadline supaya tidak terlewat.</p></div>
+      <div class="section-heading compact"><div><span class="eyebrow muted">UPCOMING</span><h2>Daftar tugas</h2></div><button class="btn btn-primary small" id="addTaskBtn"><i data-lucide="plus"></i> Tambah</button></div>
+      <div id="taskList" class="stack-list"></div>
+    </section>
+
+    <!-- JADWAL -->
+    <section class="page" id="page-schedule">
+      <div class="page-intro"><span class="eyebrow muted">WEEKLY PLANNER</span><h1>Jadwal <em>Kelas.</em></h1><p>Atur kegiatan belajar dan jadwal piket bersama.</p></div>
+      <div class="section-heading compact">
+        <div><span class="eyebrow muted">LESSON PLAN</span><h2>Jadwal pelajaran</h2></div>
+        <button class="btn btn-primary small hidden" id="editScheduleBtn"><i data-lucide="pencil"></i> Edit</button>
+      </div>
+      <div class="schedule-list" id="scheduleList"></div>
+      <div class="section-heading">
+        <div><span class="eyebrow muted">CLASS DUTY</span><h2>Jadwal piket</h2></div>
+        <button class="btn btn-primary small hidden" id="editDutyBtn"><i data-lucide="pencil"></i> Edit</button>
+      </div>
+      <div class="duty-grid" id="dutyList"></div>
+    </section>
+
+    <!-- PENGUMUMAN -->
+    <section class="page" id="page-announcements">
+      <div class="page-intro"><span class="eyebrow muted">STAY UPDATED</span><h1>Pengumuman <em>Kelas.</em></h1><p>Informasi terbaru untuk seluruh anggota X - 7.</p></div>
+      <div class="section-heading compact"><div><span class="eyebrow muted">LATEST NEWS</span><h2>Semua pengumuman</h2></div><button class="btn btn-primary small" id="addAnnouncementBtn"><i data-lucide="plus"></i> Tambah</button></div>
+      <div id="announcementList" class="stack-list"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page" id="page-about">
+      <div class="page-intro"><span class="eyebrow muted">A LITTLE INTRODUCTION</span><h1>Tentang <em>X - 7.</em></h1><p>Satu ruang untuk tumbuh, belajar, dan menciptakan cerita bersama.</p></div>
+      <div class="about-card"><div class="about-emblem"><i data-lucide="graduation-cap"></i></div><span class="eyebrow">CLASSROOM • 2026</span><h2>X - 7</h2><p>Classroom adalah ruang digital kelas X - 7 untuk menyimpan informasi, dokumentasi, dan catatan kegiatan kelas.</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span>Home</span></button>
+    <button class="nav-item" data-page="info"><i data-lucide="notebook-tabs"></i><span>Info</span></button>
+    <button class="nav-item" data-page="cash"><i data-lucide="wallet"></i><span>Kas</span></button>
+    <button class="nav-item" data-page="members"><i data-lucide="users"></i><span>Anggota</span></button>
+    <button class="nav-item" data-page="gallery"><i data-lucide="images"></i><span>Galeri</span></button>
+  </nav>
+</div>
+
+<!-- MODAL FORM (TANPA method="dialog") -->
+<dialog id="formDialog" class="modal">
+  <form id="dynamicForm" novalidate>
+    <div class="modal-head">
+      <div><span class="eyebrow muted" id="modalEyebrow">CLASSROOM</span><h2 id="modalTitle">Tambah data</h2></div>
+      <button type="button" class="icon-btn" id="formCloseBtn" aria-label="Tutup"><i data-lucide="x"></i></button>
+    </div>
+    <div id="modalFields" class="form-stack"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="formCancelBtn">Batal</button>
+      <button type="submit" class="btn btn-primary" id="saveModalBtn">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL RINCIAN KAS -->
+<dialog id="recapDialog" class="modal">
+  <div class="modal-head" style="padding:24px 24px 0">
+    <div><span class="eyebrow muted" id="recapEyebrow">CASH RECAP</span><h2 id="recapTitle">Rincian kas</h2></div>
+    <button type="button" class="icon-btn" id="recapCloseBtn" aria-label="Tutup"><i data-lucide="x"></i></button>
+  </div>
+  <div id="recapContent" style="padding:18px 24px 24px"></div>
+</dialog>
+
+<!-- MODAL TUTORIAL UPLOAD -->
+<dialog id="tutorialDialog" class="modal">
+  <div class="modal-head" style="padding:24px 24px 0">
+    <div><span class="eyebrow muted">GUIDE</span><h2>Cara convert foto ke URL</h2></div>
+    <button type="button" class="icon-btn" id="tutorialCloseBtn" aria-label="Tutup"><i data-lucide="x"></i></button>
+  </div>
+  <div class="tutorial-body">
+    <ol class="tutorial-steps">
+      <li>Buka situs <b>catbox.moe</b> di browser HP/laptop.</li>
+      <li>Klik tombol <b>Choose file</b> atau <b>Pilih file</b>.</li>
+      <li>Pilih foto dari galeri/penyimpanan kamu.</li>
+      <li>Klik tombol <b>Upload</b> dan tunggu beberapa detik.</li>
+      <li>Setelah selesai, akan muncul link seperti:<br>
+        <code>https://files.catbox.moe/xxxxx.jpg</code>
+      </li>
+      <li><b>Copy</b> link tersebut.</li>
+      <li>Kembali ke halaman Galeri → klik <b>Tambah Foto</b>.</li>
+      <li>Paste link di kolom <b>URL Foto</b>, isi judul & keterangan, lalu <b>Simpan</b>.</li>
+    </ol>
+    <div class="tutorial-note">
+      <i data-lucide="info"></i>
+      <span>Gunakan link yang berakhiran <b>.jpg</b>, <b>.png</b>, atau <b>.webp</b> biar foto tampil.</span>
+    </div>
+  </div>
+</dialog>
+
+<!-- LIGHTBOX GALERI (POLAROID STYLE) -->
+<div id="lightbox" class="lightbox hidden">
+  <div class="lightbox-top">
+    <button class="tombol" id="lightboxShare" aria-label="Share"><i data-lucide="share-2"></i></button>
+    <button class="tombol" id="lightboxDownload" aria-label="Download"><i data-lucide="download"></i></button>
+    <button class="tombol tombol-danger hidden" id="lightboxDelete" aria-label="Hapus"><i data-lucide="trash-2"></i></button>
+    <button class="tombol" id="lightboxClose" aria-label="Tutup"><i data-lucide="x"></i></button>
+  </div>
+  <div class="frame" id="lightboxFrame">
+    <img id="lightboxImg" src="" alt="">
+    <b class="judul" id="lightboxTitle"></b>
+    <p class="deskripsi" id="lightboxCaption"></p>
+  </div>
+  <div class="badge">Galeri X-7</div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<footer class="site-footer">Made with <span>♥</span> by X - 7 · Classroom</footer>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+window.addEventListener("load",()=>{if(window.lucide)window.lucide.createIcons();});
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

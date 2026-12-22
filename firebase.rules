@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============ KAS MINGGUAN ============
+    // Publik baca, admin login tulis
+    match /classCashWeekly/{monthKey} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ============ KAS MANUAL ============
+    // Publik baca, admin login tulis
+    match /classCash/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ============ JADWAL & PIKET ============
+    // Publik baca, admin login tulis
+    match /scheduleData/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ============ GALERI ============
+    // Publik baca & tambah, admin login boleh update/delete
+    match /gallery/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    // ============ INFO KELAS ============
+    // Publik penuh (tambah/edit/hapus tanpa login)
+    match /infoItems/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // ============ TUGAS ============
+    // Publik penuh (tambah/edit/hapus tanpa login)
+    match /tasks/{docId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // ============ FALLBACK ============
+    // Koleksi lain: publik baca, admin login tulis
+    match /{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
