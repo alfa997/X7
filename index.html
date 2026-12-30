@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#FFF9EF">
-  <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/qdyat6.jpg">
 <title>Classroom — X-7</title>
+<link rel="icon" type="image/jpeg" href="https://files.catbox.moe/qdyat6.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
@@ -14,10 +14,10 @@
 <body>
 <div class="app-shell">
   <header class="topbar">
-<a class="brand" href="#" data-page="home" aria-label="Classroom Home">
-  <span class="brand-mark"><img src="https://files.catbox.moe/qdyat6.jpg" alt="Logo X-7"></span>
-  <span><strong>Classroom</strong><small>X - 7 • Our little universe</small></span>
-</a>
+    <a class="brand" href="#" data-page="home" aria-label="Classroom Home">
+      <span class="brand-mark"><img src="https://files.catbox.moe/qdyat6.jpg" alt="Logo X-7"></span>
+      <span><strong>Classroom</strong><small>X - 7 • Our little universe</small></span>
+    </a>
     <div class="top-actions">
       <button class="icon-btn" id="themeToggle" aria-label="Ganti tema"><i data-lucide="moon"></i></button>
       <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Buka menu"><i data-lucide="menu"></i></button>
@@ -48,8 +48,18 @@
       </div>
       <div class="stats-grid">
         <article class="stat-card"><span class="stat-icon peach"><i data-lucide="users"></i></span><strong id="memberCount">32</strong><span>Anggota kelas</span></article>
-        <article class="stat-card"><span class="stat-icon cream"><i data-lucide="wallet"></i></span><strong id="cashTotal">Rp0</strong><span>Saldo kas bersih</span></article>
+        <article class="stat-card"><span class="stat-icon cream"><i data-lucide="wallet"></i></span><strong id="cashTotal">Rp0</strong><span id="cashTotalLabel">Saldo kas bersih</span></article>
         <article class="stat-card"><span class="stat-icon blush"><i data-lucide="clipboard-list"></i></span><strong id="taskCount">0</strong><span>Tugas aktif</span></article>
+      </div>
+
+      <!-- TAB SWITCH KAS / POEIBU -->
+      <div class="cash-tab-switch" id="homeCashTabs">
+        <button class="cash-tab active" data-cashtab="kas">
+          <i data-lucide="wallet"></i> Kas Mingguan
+        </button>
+        <button class="cash-tab" data-cashtab="poeibu">
+          <i data-lucide="coins"></i> Poeibu
+        </button>
       </div>
 
       <div class="cash-recap-grid" id="cashRecapGrid">
@@ -101,7 +111,7 @@
 
     <!-- KAS -->
     <section class="page" id="page-cash">
-      <div class="page-intro"><span class="eyebrow muted">CLASS FINANCE</span><h1>Uang <em>Kas.</em></h1><p>Kas kelas Rp5.000/minggu. Total 32 siswa. Publik bisa lihat, admin bisa edit.</p></div>
+      <div class="page-intro"><span class="eyebrow muted">CLASS FINANCE</span><h1>Uang <em>Kas.</em></h1><p>Kas mingguan Rp5.000/minggu + Poeibu Rp1.000/hari (Senin–Jumat). Publik lihat, admin edit.</p></div>
 
       <div id="cashBannerGuest" class="login-banner">
         <div><p>🔒 Ingin edit tabel kas?</p><small>Login sebagai pengurus (Bendahara/Ketua)</small></div>
@@ -125,7 +135,18 @@
         <button class="btn btn-outline small" id="closeLoginBtn" style="margin-top:12px">Tutup</button>
       </div>
 
-      <div id="cashContent">
+      <!-- TAB KAS / POEIBU -->
+      <div class="cash-tab-switch" id="cashPageTabs">
+        <button class="cash-tab active" data-cashtab="kas">
+          <i data-lucide="wallet"></i> Kas Mingguan
+        </button>
+        <button class="cash-tab" data-cashtab="poeibu">
+          <i data-lucide="coins"></i> Poeibu Harian
+        </button>
+      </div>
+
+      <!-- KAS MINGGUAN -->
+      <div id="cashContent" class="cash-pane active" data-pane="kas">
         <div class="cash-controls">
           <select id="cashMonth"></select>
           <select id="cashYear"></select>
@@ -164,6 +185,54 @@
           </table>
         </div>
         <p class="tiny-note">*Data kas mingguan tersimpan di Firestore koleksi <b>classCashWeekly</b>. Publik bisa lihat; hanya pengurus login yang bisa edit.</p>
+      </div>
+
+      <!-- POEIBU HARIAN -->
+      <div id="poeibuContent" class="cash-pane" data-pane="poeibu">
+        <div class="cash-controls">
+          <select id="poeibuMonth"></select>
+          <select id="poeibuYear"></select>
+          <select id="poeibuWeek">
+            <option value="1">Minggu 1</option>
+            <option value="2">Minggu 2</option>
+            <option value="3">Minggu 3</option>
+            <option value="4">Minggu 4</option>
+          </select>
+        </div>
+
+        <div class="cash-summary">
+          <div><small>Total pemasukan poeibu bulan ini</small><strong id="poeibuIncomeTotal">Rp0</strong></div>
+          <div><small>Transaksi harian</small><strong id="poeibuTransactionCount">0</strong></div>
+        </div>
+
+        <div class="cash-progress">
+          <div class="meta"><span>Progress poeibu bulan ini</span><span id="poeibuProgressPct">0%</span></div>
+          <div class="bar"><div id="poeibuProgressBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="cash-legend">
+          <span><span class="dot lunas"></span>Lunas</span>
+          <span><span class="dot belum"></span>Belum</span>
+          <span style="margin-left:auto" id="poeibuLegendMode">Mode lihat (read-only)</span>
+        </div>
+
+        <div class="cash-table-wrap">
+          <table class="cash-table poeibu-table">
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>Absen</th>
+                <th>Senin</th>
+                <th>Selasa</th>
+                <th>Rabu</th>
+                <th>Kamis</th>
+                <th>Jumat</th>
+              </tr>
+            </thead>
+            <tbody id="poeibuTableBody"></tbody>
+          </table>
+        </div>
+        <p class="tiny-note">*Poeibu Rp1.000/hari × 5 hari (Senin–Jumat) × 4 minggu = Rp20.000/bulan/siswa. Tersimpan di koleksi <b>poeibuWeekly</b>.</p>
       </div>
     </section>
 
@@ -261,7 +330,7 @@
   </nav>
 </div>
 
-<!-- MODAL FORM (TANPA method="dialog") -->
+<!-- MODAL FORM -->
 <dialog id="formDialog" class="modal">
   <form id="dynamicForm" novalidate>
     <div class="modal-head">
