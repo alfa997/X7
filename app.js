@@ -34,7 +34,7 @@ const demoMembers = [
 ["KENZIE NARARYA TRIADI",13,"Anggota"],["KIRANA LATUSIFA NOVITA SARI",14,"Anggota"],["MAHESWARI BUDI LESTARI",15,"Kebersihan 1"],
 ["MEYDIANI NAFISA SALSABILA HANDOKO",16,"Anggota"],["MOHAMAD BADA'I ALHARIRI",17,"Sekretaris 1"],["MOHAMAD FAIZ PAMUNGKAS",18,"Anggota"],
 ["MUHAMMAD RAYHAN FAYYADH",19,"Kebersihan 2"],["NADIVA SALSABILA FIRDAUS RAMADHANI",20,"Anggota"],["NAILA KHANZA",21,"Keamanan 1"],
-["NAJWA AULIA PUTRI",22,"Anggota"],["NASYA AMALIA MAJID",23,"Anggota"],["NIZMA KAYLILA ANTAGINA",24,"Anggota"],
+["NAJWA AULIA PUTRI",22,"Anggota"],["NASYA AMALIA MAJID",23,"Anggota"],["NIZMA KAYYILA ANTAGINA",24,"Anggota"],
 ["QUEENESIA ASYABANEY",25,"Bendahara 1"],["ROIHANATUL QONITAH",26,"Anggota"],["SALSABILA AYATULHUSNA",27,"Anggota"],
 ["SULTAN AKBAR GEMILANG",28,"Anggota"],["SYAHMI KHAIRY NASYWAN",29,"Anggota"],["SYAMMA ZALFA",30,"Anggota"],
 ["ZAHRA AL SABILA",31,"Anggota"],["ZAVIER GIBRAN ALFAREZEEL",32,"Wakil Ketua"]
@@ -81,27 +81,43 @@ let announcements = [
 let schedule = [];
 let duties = [];
 
-// ================= KAS MINGGUAN =================
+// ================= KAS MINGGUAN + POEIBU =================
 const KAS_PER_WEEK = 5000;
+const POEIBU_PER_DAY = 1000;
 let cashMonthly = {};
+let poeibuMonthly = {};
 let manualCashRecords = [];
 let selectedMonth = new Date().getMonth()+1;
 let selectedYear = new Date().getFullYear();
+let selectedPoeibuMonth = new Date().getMonth()+1;
+let selectedPoeibuYear = new Date().getFullYear();
+let selectedPoeibuWeek = 1;
 
 function monthKey(y,m){return `${y}-${String(m).padStart(2,"0")}`;}
+function poeibuKey(y,m,w){return `${y}-${String(m).padStart(2,"0")}-W${w}`;}
 function getMonthData(y,m){const k=monthKey(y,m);if(!cashMonthly[k])cashMonthly[k]={};return cashMonthly[k];}
+function getPoeibuData(y,m,w){const k=poeibuKey(y,m,w);if(!poeibuMonthly[k])poeibuMonthly[k]={};return poeibuMonthly[k];}
 
 function initCashSelectors(){
-  const mSel=$("#cashMonth"),ySel=$("#cashYear");
   const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-  mSel.innerHTML=months.map((n,i)=>`<option value="${i+1}" ${i+1===selectedMonth?"selected":""}>${n}</option>`).join("");
   const nowY=new Date().getFullYear();
   const years=[nowY-2,nowY-1,nowY,nowY+1];
+
+  const mSel=$("#cashMonth"),ySel=$("#cashYear");
+  mSel.innerHTML=months.map((n,i)=>`<option value="${i+1}" ${i+1===selectedMonth?"selected":""}>${n}</option>`).join("");
   ySel.innerHTML=years.map(y=>`<option value="${y}" ${y===selectedYear?"selected":""}>${y}</option>`).join("");
   mSel.addEventListener("change",e=>{selectedMonth=Number(e.target.value);renderCashTable();});
   ySel.addEventListener("change",e=>{selectedYear=Number(e.target.value);renderCashTable();});
+
+  const pmSel=$("#poeibuMonth"),pySel=$("#poeibuYear"),pwSel=$("#poeibuWeek");
+  pmSel.innerHTML=months.map((n,i)=>`<option value="${i+1}" ${i+1===selectedPoeibuMonth?"selected":""}>${n}</option>`).join("");
+  pySel.innerHTML=years.map(y=>`<option value="${y}" ${y===selectedPoeibuYear?"selected":""}>${y}</option>`).join("");
+  pmSel.addEventListener("change",e=>{selectedPoeibuMonth=Number(e.target.value);renderPoeibuTable();});
+  pySel.addEventListener("change",e=>{selectedPoeibuYear=Number(e.target.value);renderPoeibuTable();});
+  pwSel.addEventListener("change",e=>{selectedPoeibuWeek=Number(e.target.value);renderPoeibuTable();});
 }
 
+// ---- KAS MINGGUAN ----
 function renderCashTable(){
   const body=$("#cashTableBody");
   if(!body) return;
@@ -140,7 +156,7 @@ function renderCashTable(){
   const lg=$("#legendMode");
   if(lg) lg.textContent = currentUser ? "Mode admin — klik sel untuk toggle" : "Mode lihat (read-only) — login untuk edit";
 
-  $$(".cash-cell").forEach(btn=>{
+  $$("#cashTableBody .cash-cell").forEach(btn=>{
     if(!currentUser) return;
     btn.addEventListener("click",()=>toggleCash(Number(btn.dataset.absen),Number(btn.dataset.week)));
   });
@@ -160,6 +176,60 @@ async function toggleCash(absen,week){
   }catch(err){console.error(err);toast("Gagal simpan ke Firestore");}
 }
 
+// ---- POEIBU HARIAN ----
+function renderPoeibuTable(){
+  const body=$("#poeibuTableBody");
+  if(!body) return;
+  const data=getPoeibuData(selectedPoeibuYear,selectedPoeibuMonth,selectedPoeibuWeek);
+  body.innerHTML=demoMembers.map(([name,absen])=>{
+    const arr=data[absen]||[false,false,false,false,false];
+    const cells=[1,2,3,4,5].map(d=>{
+      const lunas=arr[d-1];
+      return `<td><button class="cash-cell ${lunas?"lunas":"belum"}" data-poeibu-absen="${absen}" data-poeibu-day="${d}" ${!currentUser?"disabled":""}>${d}</button></td>`;
+    }).join("");
+    return `<tr><td>${escapeHTML(name)}</td><td>${absen}</td>${cells}</tr>`;
+  }).join("");
+
+  let totalLunas=0, totalCells=demoMembers.length*5*4;
+  for(let w=1; w<=4; w++){
+    const wData = poeibuMonthly[poeibuKey(selectedPoeibuYear,selectedPoeibuMonth,w)] || {};
+    demoMembers.forEach(([,absen])=>{
+      const arr = wData[absen] || [];
+      arr.forEach(v=>{ if(v) totalLunas++; });
+    });
+  }
+  const totalRp = totalLunas * POEIBU_PER_DAY;
+  const pct = Math.round((totalLunas / totalCells) * 100);
+
+  $("#poeibuIncomeTotal").textContent=money(totalRp);
+  $("#poeibuTransactionCount").textContent=totalLunas;
+  $("#poeibuProgressPct").textContent=pct+"%";
+  $("#poeibuProgressBar").style.width=pct+"%";
+
+  const lg=$("#poeibuLegendMode");
+  if(lg) lg.textContent = currentUser ? "Mode admin — klik sel untuk toggle" : "Mode lihat (read-only) — login untuk edit";
+
+  $$("#poeibuTableBody .cash-cell").forEach(btn=>{
+    if(!currentUser) return;
+    btn.addEventListener("click",()=>togglePoeibu(Number(btn.dataset.poeibuAbsen),Number(btn.dataset.poeibuDay)));
+  });
+  updateHomeCashSummary();
+}
+
+async function togglePoeibu(absen,day){
+  if(!currentUser){toast("Login dulu untuk edit");return;}
+  const data=getPoeibuData(selectedPoeibuYear,selectedPoeibuMonth,selectedPoeibuWeek);
+  if(!data[absen]) data[absen]=[false,false,false,false,false];
+  data[absen][day-1]=!data[absen][day-1];
+  renderPoeibuTable();
+  try{
+    const ref=doc(db,"poeibuWeekly",poeibuKey(selectedPoeibuYear,selectedPoeibuMonth,selectedPoeibuWeek));
+    await setDoc(ref,{data,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+    const dayNames=["Senin","Selasa","Rabu","Kamis","Jumat"];
+    toast(`${dayNames[day-1]} - ${demoMembers.find(m=>m[1]===absen)[0]} ${data[absen][day-1]?"LUNAS":"BELUM"}`);
+  }catch(err){console.error(err);toast("Gagal simpan ke Firestore");}
+}
+
 async function loadCashMonthly(){
   try{
     const snap=await getDocs(collection(db,"classCashWeekly"));
@@ -169,6 +239,15 @@ async function loadCashMonthly(){
     renderCashTable();
     updateHomeCashSummary();
   }catch(err){console.error("Load kas:",err);renderCashTable();}
+}
+
+async function loadPoeibuMonthly(){
+  try{
+    const snap=await getDocs(collection(db,"poeibuWeekly"));
+    snap.forEach(d=>{poeibuMonthly[d.id]=d.data().data||{};});
+    renderPoeibuTable();
+    updateHomeCashSummary();
+  }catch(err){console.error("Load poeibu:",err);renderPoeibuTable();}
 }
 
 // ================= REKAP =================
@@ -218,36 +297,87 @@ function getMonthlyRecap(){
   return map;
 }
 
-function updateHomeCashSummary(){
-  const recap = getMonthlyRecap();
-  let totalIn = 0, totalOut = 0;
-  Object.values(recap).forEach(m=>{
-    totalIn += m.in;
-    totalOut += m.out;
+function getPoeibuRecap(){
+  const map = {};
+  Object.entries(poeibuMonthly).forEach(([key, weekData])=>{
+    const monthPart = key.split("-W")[0];
+    let lunasCount = 0;
+    Object.values(weekData).forEach(arr=>{
+      if(Array.isArray(arr)) arr.forEach(v=>{ if(v) lunasCount++; });
+    });
+    if(!map[monthPart]) map[monthPart] = {in:0};
+    map[monthPart].in += lunasCount * POEIBU_PER_DAY;
   });
-  const net = totalIn - totalOut;
+  return map;
+}
 
-  const elIn = $("#totalInAll");
-  const elOut = $("#totalOutAll");
-  if(elIn) elIn.textContent = money(totalIn);
-  if(elOut) elOut.textContent = money(totalOut);
-  $("#cashTotal").textContent = money(net);
+function updateHomeCashSummary(){
+  const activeTab = document.querySelector("#homeCashTabs .cash-tab.active")?.dataset.cashtab || "kas";
+  const saldoLabel = $("#cashTotalLabel");
+
+  if(activeTab === "poeibu"){
+    const recap = getPoeibuRecap();
+    let totalIn = 0;
+    Object.values(recap).forEach(m => totalIn += m.in);
+
+    $("#totalInAll").textContent = money(totalIn);
+    $("#totalOutAll").textContent = money(0);
+    $("#cashTotal").textContent = money(totalIn);
+    if(saldoLabel) saldoLabel.textContent = "Saldo poeibu";
+  } else {
+    const recap = getMonthlyRecap();
+    let totalIn = 0, totalOut = 0;
+    Object.values(recap).forEach(m=>{
+      totalIn += m.in;
+      totalOut += m.out;
+    });
+    const net = totalIn - totalOut;
+
+    $("#totalInAll").textContent = money(totalIn);
+    $("#totalOutAll").textContent = money(totalOut);
+    $("#cashTotal").textContent = money(net);
+    if(saldoLabel) saldoLabel.textContent = "Saldo kas bersih";
+  }
 }
 
 const MONTHS_NAME = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 
 function openRecapInModal(){
+  const activeTab = document.querySelector("#homeCashTabs .cash-tab.active")?.dataset.cashtab || "kas";
+
+  if(activeTab === "poeibu"){
+    const recap = getPoeibuRecap();
+    const keys = Object.keys(recap).sort().reverse();
+    let totalIn = 0;
+    const rows = keys.map(k=>{
+      const [y,m] = k.split("-");
+      const label = `${MONTHS_NAME[Number(m)-1]} ${y}`;
+      const mData = recap[k];
+      totalIn += mData.in;
+      return `<div class="recap-row"><b>${label}</b><div class="meta"><span class="in">Poeibu: ${money(mData.in)}</span></div></div>`;
+    }).join("");
+    $("#recapEyebrow").textContent = "POEIBU RECAP";
+    $("#recapTitle").textContent = "Rincian poeibu";
+    $("#recapContent").innerHTML = `
+      <div class="recap-summary" style="grid-template-columns:1fr">
+        <div class="in"><small>Total Poeibu</small><strong>${money(totalIn)}</strong></div>
+      </div>
+      <div class="recap-list">${rows || '<p class="tiny-note" style="text-align:center">Belum ada poeibu.</p>'}</div>
+    `;
+    $("#recapDialog").showModal();
+    refreshIcons();
+    return;
+  }
+
   const recap = getMonthlyRecap();
   const keys = Object.keys(recap).sort().reverse();
   let totalIn = 0;
-
   const rows = keys.map(k=>{
     const [y,m] = k.split("-");
     const label = `${MONTHS_NAME[Number(m)-1]} ${y}`;
     const mData = recap[k];
     if(!mData.in || !mData.inItems.length) return "";
     totalIn += mData.in;
-
     const items = mData.inItems.map(it=>`
       <div class="recap-out-item">
         <div class="info">
@@ -257,11 +387,7 @@ function openRecapInModal(){
         <div class="amount" style="color:#2E7D32">+ ${money(it.amount)}</div>
       </div>
     `).join("");
-
-    return `
-      <div class="recap-month-title">${label} · Total masuk ${money(mData.in)}</div>
-      ${items}
-    `;
+    return `<div class="recap-month-title">${label} · Total masuk ${money(mData.in)}</div>${items}`;
   }).filter(Boolean).join("");
 
   $("#recapEyebrow").textContent = "INCOME RECAP";
@@ -270,9 +396,7 @@ function openRecapInModal(){
     <div class="recap-summary" style="grid-template-columns:1fr">
       <div class="in"><small>Total Pemasukan</small><strong>${money(totalIn)}</strong></div>
     </div>
-    <div class="recap-list">
-      ${rows || '<p class="tiny-note" style="text-align:center">Belum ada pemasukan.</p>'}
-    </div>
+    <div class="recap-list">${rows || '<p class="tiny-note" style="text-align:center">Belum ada pemasukan.</p>'}</div>
   `;
   $("#recapDialog").showModal();
   refreshIcons();
@@ -282,14 +406,12 @@ function openRecapOutModal(){
   const recap = getMonthlyRecap();
   const keys = Object.keys(recap).sort().reverse();
   let totalOut = 0;
-
   const rows = keys.map(k=>{
     const [y,m] = k.split("-");
     const label = `${MONTHS_NAME[Number(m)-1]} ${y}`;
     const mData = recap[k];
     if(!mData.out || !mData.outItems.length) return "";
     totalOut += mData.out;
-
     const items = mData.outItems.map(it=>`
       <div class="recap-out-item">
         <div class="info">
@@ -299,11 +421,7 @@ function openRecapOutModal(){
         <div class="amount">− ${money(it.amount)}</div>
       </div>
     `).join("");
-
-    return `
-      <div class="recap-month-title">${label} · Total keluar ${money(mData.out)}</div>
-      ${items}
-    `;
+    return `<div class="recap-month-title">${label} · Total keluar ${money(mData.out)}</div>${items}`;
   }).filter(Boolean).join("");
 
   $("#recapEyebrow").textContent = "EXPENSE RECAP";
@@ -312,9 +430,7 @@ function openRecapOutModal(){
     <div class="recap-summary" style="grid-template-columns:1fr">
       <div class="out"><small>Total Pengeluaran</small><strong>${money(totalOut)}</strong></div>
     </div>
-    <div class="recap-list">
-      ${rows || '<p class="tiny-note" style="text-align:center">Belum ada pengeluaran.</p>'}
-    </div>
+    <div class="recap-list">${rows || '<p class="tiny-note" style="text-align:center">Belum ada pengeluaran.</p>'}</div>
   `;
   $("#recapDialog").showModal();
   refreshIcons();
@@ -323,6 +439,25 @@ function openRecapOutModal(){
 $("#openRecapInBtn").addEventListener("click", openRecapInModal);
 $("#openRecapOutBtn").addEventListener("click", openRecapOutModal);
 $("#recapCloseBtn").addEventListener("click", ()=> $("#recapDialog").close());
+
+// ================= TAB SWITCH =================
+function initCashTabSwitchers(){
+  $$("#homeCashTabs .cash-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      $$("#homeCashTabs .cash-tab").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      updateHomeCashSummary();
+    });
+  });
+  $$("#cashPageTabs .cash-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      $$("#cashPageTabs .cash-tab").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.cashtab;
+      $$(".cash-pane").forEach(p=>p.classList.toggle("active", p.dataset.pane === target));
+    });
+  });
+}
 
 // ================= GALERI =================
 let galleryItems = [];
@@ -830,6 +965,7 @@ function renderCashAccess(){
     addBtn.classList.add("hidden");
   }
   loadCashMonthly();
+  loadPoeibuMonthly();
 }
 
 $("#showLoginBtn").addEventListener("click",()=>{
@@ -906,7 +1042,7 @@ $("#addAnnouncementBtn").addEventListener("click",()=>openForm("Tambah pengumuma
   {name:"tag",label:"Kategori",placeholder:"INFORMASI"}
 ]));
 
-// ================= OPEN FORM (anti-dobel + radio) =================
+// ================= OPEN FORM =================
 let activeCollection="";
 let _openFormBusy = false;
 
@@ -918,7 +1054,6 @@ function openForm(title,collectionName,fields){
     activeCollection=collectionName;
     $("#modalTitle").textContent=title;
     $("#modalFields").innerHTML=fields.map(f=>{
-      // RADIO (pengganti select — biar nggak kena bug Chrome mobile)
       if(f.type==="radio"){
         return `<label>${f.label}<div class="radio-group">
           ${(f.options||[]).map((o, i)=>`
@@ -943,7 +1078,6 @@ function openForm(title,collectionName,fields){
   }
 }
 
-// Tombol tutup/batal
 $("#formCloseBtn").addEventListener("click", () => {
   $("#formDialog").close();
   $("#dynamicForm").reset();
@@ -993,7 +1127,6 @@ $("#dynamicForm").addEventListener("submit", async e=>{
 
     $("#formDialog").close();
     form.reset();
-    // restore pilihan jenis transaksi
     const radio = form.querySelector(`input[name="type"][value="${type}"]`);
     if(radio) radio.checked = true;
 
@@ -1198,7 +1331,9 @@ renderSubjectPics();
 renderAnnouncements();
 renderHomeAnnouncements();
 initCashSelectors();
+initCashTabSwitchers();
 renderCashTable();
+renderPoeibuTable();
 renderCashAccess();
 loadGallery();
 loadInfoItems();
